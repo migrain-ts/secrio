@@ -137,7 +137,7 @@ L'utilisateur doit pouvoir créer plusieurs coffres indépendants.
 Exemples :
 - Personal
 - Work
-- HôtenB
+- Harbor
 - Side Projects
 - Infrastructure
 
@@ -194,7 +194,7 @@ Coffre → Projet → Environnement → Secret
 Exemple :
 
 Work
-- HôtenB
+- Harbor
   - Development
     - DATABASE_URL
     - JWT_SECRET
@@ -401,7 +401,7 @@ Verrouiller un coffre :
 
 Créer un projet :
 
-`envault project create hotenb`
+`envault project create harbor`
 
 Lister les projets :
 
@@ -409,7 +409,7 @@ Lister les projets :
 
 Supprimer un projet :
 
-`envault project delete hotenb`
+`envault project delete harbor`
 
 ## 6.3. Gestion des secrets
 

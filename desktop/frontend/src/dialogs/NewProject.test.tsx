@@ -84,10 +84,10 @@ describe('NewProject', () => {
   ] as const)('%s is shown under the field, the dialog stays open with the input', async (code, text) => {
     const { api } = failing(code)
     const { user, onCreated, input } = await setup(api)
-    await user.type(input, 'hotenb{Enter}')
+    await user.type(input, 'harbor{Enter}')
     await waitFor(() => expect(input).toHaveAccessibleDescription(text))
     expect(input).toHaveAttribute('aria-invalid', 'true')
-    expect(input).toHaveValue('hotenb')
+    expect(input).toHaveValue('harbor')
     expect(input).toHaveFocus()
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     expect(onCreated).not.toHaveBeenCalled()

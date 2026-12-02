@@ -10,7 +10,7 @@ import { ImportEnv } from '@/dialogs/ImportEnv'
 import type { ImportSummary } from '@/dialogs/importMachine'
 import { AppProvider } from '@/state/AppProvider'
 
-const ENV = 'e-hotenb-staging' // has SENTRY_DSN and LOG_LEVEL
+const ENV = 'e-harbor-staging' // has SENTRY_DSN and LOG_LEVEL
 const VALUE = 's3cr3t-VALUE'
 const FILE = { NEW_ONE: VALUE, SENTRY_DSN: VALUE, NEW_TWO: VALUE }
 

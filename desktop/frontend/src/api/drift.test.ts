@@ -57,7 +57,7 @@ describe('Api surface vs API.d.ts', () => {
 describe('mock responses vs models.ts DTO fields', () => {
   test('every DTO class matches the keys of a mock response', async () => {
     const m = createMockApi()
-    const project = (await m.listProjects()).find((p) => p.name === 'hotenb')!
+    const project = (await m.listProjects()).find((p) => p.name === 'harbor')!
     const env = (await m.listEnvironments(project.id)).find((e) => e.name === 'Staging')!
     const path = await m.pickEnvFile()
     const samples: Record<string, object[]> = {

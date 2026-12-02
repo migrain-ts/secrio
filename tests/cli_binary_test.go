@@ -139,17 +139,17 @@ func (s *sandbox) must(stdin string, args ...string) result {
 	return r
 }
 
-// provision creates vault work > project hotenb > env production and stores
+// provision creates vault work > project harbor > env production and stores
 // DATABASE_URL there.
 func (s *sandbox) provision() {
 	s.t.Helper()
 	s.must("", "vault", "create", "work")
-	s.must("", "project", "create", "hotenb", "--vault", "work")
-	s.must("", "env", "create", "production", "--vault", "work", "--project", "hotenb")
+	s.must("", "project", "create", "harbor", "--vault", "work")
+	s.must("", "env", "create", "production", "--vault", "work", "--project", "harbor")
 	s.must(dbURL, append([]string{"set", "DATABASE_URL"}, flagsWHP...)...)
 }
 
-var flagsWHP = []string{"--vault", "work", "--project", "hotenb", "--env", "production"}
+var flagsWHP = []string{"--vault", "work", "--project", "harbor", "--env", "production"}
 
 func args(parts ...[]string) []string {
 	var all []string
@@ -172,8 +172,8 @@ func TestCLIFullFlow(t *testing.T) {
 	if r := s.must("", "vault", "create", "work"); r.out != "created vault work\nnext: secrio unlock work\n" {
 		t.Fatalf("vault create: %q", r.out)
 	}
-	s.must("", "project", "create", "hotenb", "--vault", "work")
-	s.must("", "env", "create", "production", "--vault", "work", "--project", "hotenb")
+	s.must("", "project", "create", "harbor", "--vault", "work")
+	s.must("", "env", "create", "production", "--vault", "work", "--project", "harbor")
 	if r := s.must(dbURL, args([]string{"set", "DATABASE_URL"}, flagsWHP)...); r.out != "set DATABASE_URL\n" {
 		t.Fatalf("set: %q", r.out)
 	}
@@ -181,10 +181,10 @@ func TestCLIFullFlow(t *testing.T) {
 	if r := s.must("", "vault", "list"); r.out != "work\n" {
 		t.Fatalf("vault list: %q", r.out)
 	}
-	if r := s.must("", "list", "--vault", "work"); r.out != "hotenb\n" {
+	if r := s.must("", "list", "--vault", "work"); r.out != "harbor\n" {
 		t.Fatalf("list projects: %q", r.out)
 	}
-	if r := s.must("", "list", "--vault", "work", "--project", "hotenb"); r.out != "production\n" {
+	if r := s.must("", "list", "--vault", "work", "--project", "harbor"); r.out != "production\n" {
 		t.Fatalf("list envs: %q", r.out)
 	}
 	r := s.must("", args([]string{"list"}, flagsWHP)...)
@@ -218,10 +218,10 @@ func TestCLIExitCodes(t *testing.T) {
 		{"missing password without tty", noPw, []string{"vault", "create", "x"}, 3},
 		{"child exit code", nil, args([]string{"run"}, flagsWHP, []string{"--", "sh", "-c", "exit 7"}), 7},
 		{"command not found", nil, args([]string{"run"}, flagsWHP, []string{"--", "nosuchcommand_xyz"}), 127},
-		{"unknown env", nil, []string{"run", "--vault", "work", "--project", "hotenb", "--env", "nope", "--", "true"}, 125},
+		{"unknown env", nil, []string{"run", "--vault", "work", "--project", "harbor", "--env", "nope", "--", "true"}, 125},
 		{"run without --", nil, args([]string{"run"}, flagsWHP, []string{"echo", "hi"}), 125},
 		{"run without command", nil, args([]string{"run"}, flagsWHP, []string{"--"}), 125},
-		{"run missing env context", nil, []string{"run", "--vault", "work", "--project", "hotenb", "--", "true"}, 125},
+		{"run missing env context", nil, []string{"run", "--vault", "work", "--project", "harbor", "--", "true"}, 125},
 		{"run unknown flag", nil, []string{"run", "--nosuch", "--", "true"}, 2},
 	}
 	for _, c := range cases {
@@ -275,11 +275,11 @@ func TestCLIContextFile(t *testing.T) {
 	skipNoSh(t)
 	s := newSandbox(t)
 	s.provision()
-	s.must("", "env", "create", "staging", "--vault", "work", "--project", "hotenb")
-	s.must("stg-value", "set", "DATABASE_URL", "--vault", "work", "--project", "hotenb", "--env", "staging")
+	s.must("", "env", "create", "staging", "--vault", "work", "--project", "harbor")
+	s.must("stg-value", "set", "DATABASE_URL", "--vault", "work", "--project", "harbor", "--env", "staging")
 
 	proj := t.TempDir()
-	toml := "vault = \"work\"\nproject = \"hotenb\"\nenv = \"production\"\n"
+	toml := "vault = \"work\"\nproject = \"harbor\"\nenv = \"production\"\n"
 	if err := os.WriteFile(filepath.Join(proj, ".secrio.toml"), []byte(toml), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -399,8 +399,8 @@ func TestCLISuccessOutputNeverLeaks(t *testing.T) {
 		mayPrintV bool // stdout may hold the secret value
 	}{
 		{"vault create", "", []string{"vault", "create", "work"}, false},
-		{"project create", "", []string{"project", "create", "hotenb", "--vault", "work"}, false},
-		{"env create", "", []string{"env", "create", "production", "--vault", "work", "--project", "hotenb"}, false},
+		{"project create", "", []string{"project", "create", "harbor", "--vault", "work"}, false},
+		{"env create", "", []string{"env", "create", "production", "--vault", "work", "--project", "harbor"}, false},
 		{"set", dbURL, args([]string{"set", "DATABASE_URL"}, flagsWHP), false},
 		{"vault list", "", []string{"vault", "list"}, false},
 		{"list projects", "", []string{"list", "--vault", "work"}, false},

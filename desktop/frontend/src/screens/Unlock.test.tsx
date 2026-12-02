@@ -96,7 +96,7 @@ describe('Unlock', () => {
     const m = createMockApi()
     const { user } = renderApp(m)
     await onProjects()
-    act(() => app.dispatch({ type: 'OPEN_PROJECT', projectId: 'p-hotenb', envId: 'e-hotenb-staging' }))
+    act(() => app.dispatch({ type: 'OPEN_PROJECT', projectId: 'p-harbor', envId: 'e-harbor-staging' }))
     m.__test.lockedByCli()
     await act(async () => {
       await app.api.listProjects().catch(() => {})
@@ -107,7 +107,7 @@ describe('Unlock', () => {
     )
     await user.keyboard(`${MOCK_PASSWORD}{Enter}`)
     await waitFor(() =>
-      expect(app.screen).toEqual({ kind: 'project', projectId: 'p-hotenb', envId: 'e-hotenb-staging' }),
+      expect(app.screen).toEqual({ kind: 'project', projectId: 'p-harbor', envId: 'e-harbor-staging' }),
     )
   })
 

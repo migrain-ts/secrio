@@ -5,8 +5,8 @@ import { ApiError } from '@/api/errors'
 import { createMockApi } from '@/api/mock'
 import { REVEAL_MS, useReveal } from '@/hooks/useReveal'
 
-const ENV = 'e-hotenb-development'
-const OTHER_ENV = 'e-hotenb-staging'
+const ENV = 'e-harbor-development'
+const OTHER_ENV = 'e-harbor-staging'
 const VALUE = 'fake-jwt-signing-secret-0000' // JWT_SECRET in the mock seed
 
 function setup(api: Api = createMockApi(), onNotFound = vi.fn()) {

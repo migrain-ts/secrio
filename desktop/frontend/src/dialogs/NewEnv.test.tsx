@@ -16,7 +16,7 @@ function Harness({ onCreated }: { onCreated: (e: EnvDTO) => void }) {
       <button type="button" onClick={() => setOpen(true)}>
         New environment
       </button>
-      <NewEnv open={open} onOpenChange={setOpen} projectId="p-hotenb" onCreated={onCreated} />
+      <NewEnv open={open} onOpenChange={setOpen} projectId="p-harbor" onCreated={onCreated} />
     </>
   )
 }
@@ -49,7 +49,7 @@ describe('NewEnv', () => {
     expect(input).toHaveAttribute('autocomplete', 'off')
     await user.keyboard('QA{Enter}')
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(expect.objectContaining({ name: 'QA', secretCount: 0 })))
-    expect(spy).toHaveBeenCalledWith('p-hotenb', 'QA')
+    expect(spy).toHaveBeenCalledWith('p-harbor', 'QA')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(screen.getByRole('button', { name: 'New environment' })).toHaveFocus()
   })

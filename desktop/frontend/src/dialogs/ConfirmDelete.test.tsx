@@ -16,7 +16,7 @@ function Harness({ onConfirm, requireText }: { onConfirm: () => Promise<void>; r
         open={open}
         onOpenChange={setOpen}
         title="Delete this project?"
-        description="Deletes hotenb, its 3 environments and 12 secrets. This can't be undone."
+        description="Deletes harbor, its 3 environments and 12 secrets. This can't be undone."
         confirmLabel="Delete project"
         requireText={requireText}
         onConfirm={onConfirm}
@@ -55,17 +55,17 @@ describe('ConfirmDelete', () => {
   })
 
   test('with requireText the input has focus and confirm waits for the exact text', async () => {
-    const { user, onConfirm, confirm } = await setup({ requireText: 'hotenb' })
-    const input = screen.getByLabelText('Type “hotenb” to confirm')
+    const { user, onConfirm, confirm } = await setup({ requireText: 'harbor' })
+    const input = screen.getByLabelText('Type “harbor” to confirm')
     await waitFor(() => expect(input).toHaveFocus())
     expect(input).toHaveAttribute('autocomplete', 'off')
     expect(confirm()).toBeDisabled()
-    await user.type(input, 'Hotenb') // case differs
+    await user.type(input, 'Harbor') // case differs
     expect(confirm()).toBeDisabled()
     await user.keyboard('{Enter}') // disabled: Enter does nothing
     expect(onConfirm).not.toHaveBeenCalled()
     await user.clear(input)
-    await user.type(input, 'hotenb ') // near miss: trailing space
+    await user.type(input, 'harbor ') // near miss: trailing space
     expect(confirm()).toBeDisabled()
     await user.keyboard('{Backspace}')
     expect(confirm()).toBeEnabled()
@@ -89,7 +89,7 @@ describe('ConfirmDelete', () => {
   })
 
   test('Escape cancels without confirming and restores focus', async () => {
-    const { user, onConfirm } = await setup({ requireText: 'hotenb' })
+    const { user, onConfirm } = await setup({ requireText: 'harbor' })
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(onConfirm).not.toHaveBeenCalled()
@@ -115,9 +115,9 @@ describe('ConfirmDelete', () => {
   })
 
   test('after a rejected delete, focus returns to the input (type-to-confirm)', async () => {
-    const { user } = await setup({ requireText: 'hotenb', onConfirm: () => Promise.reject(new Error('x')) })
-    const input = screen.getByLabelText('Type “hotenb” to confirm')
-    await user.type(input, 'hotenb')
+    const { user } = await setup({ requireText: 'harbor', onConfirm: () => Promise.reject(new Error('x')) })
+    const input = screen.getByLabelText('Type “harbor” to confirm')
+    await user.type(input, 'harbor')
     await user.click(screen.getByRole('button', { name: 'Delete project' }))
     await screen.findByRole('alert')
     await waitFor(() => expect(input).toHaveFocus())
@@ -131,14 +131,14 @@ describe('ConfirmDelete', () => {
   })
 
   test('reopening starts fresh: no typed text, no old error', async () => {
-    const { user } = await setup({ requireText: 'hotenb', onConfirm: () => Promise.reject(new Error('x')) })
-    await user.type(screen.getByLabelText('Type “hotenb” to confirm'), 'hotenb{Enter}')
+    const { user } = await setup({ requireText: 'harbor', onConfirm: () => Promise.reject(new Error('x')) })
+    await user.type(screen.getByLabelText('Type “harbor” to confirm'), 'harbor{Enter}')
     await screen.findByRole('alert')
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'Open' }))
     await screen.findByRole('alertdialog')
-    expect(screen.getByLabelText('Type “hotenb” to confirm')).toHaveValue('')
+    expect(screen.getByLabelText('Type “harbor” to confirm')).toHaveValue('')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

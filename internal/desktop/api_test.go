@@ -143,7 +143,7 @@ func TestAPIForwardsToApp(t *testing.T) {
 	if err != nil || cur != (CurrentVaultDTO{Vault: v, Unlocked: true}) {
 		t.Fatalf("CurrentVault = %+v, %v", cur, err)
 	}
-	p, err := api.CreateProject("hotenb")
+	p, err := api.CreateProject("harbor")
 	if err != nil {
 		t.Fatal(err)
 	}

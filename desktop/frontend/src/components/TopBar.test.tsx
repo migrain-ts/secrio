@@ -53,8 +53,8 @@ describe('TopBar', () => {
     await onProjects()
     await user.click(screen.getByRole('button', { name: 'Lock' }))
     await screen.findByText("Couldn't lock the vault. Try again.")
-    await user.click(screen.getByRole('button', { name: 'hotenb' }))
-    await screen.findByRole('heading', { level: 1, name: 'hotenb' })
+    await user.click(screen.getByRole('button', { name: 'harbor' }))
+    await screen.findByRole('heading', { level: 1, name: 'harbor' })
     expect(screen.queryByText("Couldn't lock the vault. Try again.")).toBeNull()
   })
 

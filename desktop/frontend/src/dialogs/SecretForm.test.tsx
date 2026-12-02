@@ -9,7 +9,7 @@ import type { ErrorCode, SecretDTO } from '@/api/types'
 import { SecretForm } from '@/dialogs/SecretForm'
 import { AppProvider } from '@/state/AppProvider'
 
-const ENV = 'e-hotenb-development'
+const ENV = 'e-harbor-development'
 const JWT: SecretDTO = {
   name: 'JWT_SECRET',
   type: 'password',

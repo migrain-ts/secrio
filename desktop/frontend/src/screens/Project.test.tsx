@@ -7,21 +7,21 @@ import type { SecretDTO } from '@/api/types'
 import { REVEAL_MS } from '@/hooks/useReveal'
 import { app, renderApp } from '@/test/app'
 
-const DEV = 'e-hotenb-development'
-const STAGING = 'e-hotenb-staging'
+const DEV = 'e-harbor-development'
+const STAGING = 'e-harbor-staging'
 const VALUE = 's3cr3t-VALUE'
 
-/** The mock with a recognisable value in hotenb / Development. */
+/** The mock with a recognisable value in harbor / Development. */
 async function seeded(opts: MockOptions = {}): Promise<MockApi> {
   const m = createMockApi(opts)
   await m.saveSecret(DEV, 'SEEDED', VALUE, 'password')
   return m
 }
 
-/** Renders the app and opens hotenb (Development is selected first). */
-async function openHotenb(api: Api) {
+/** Renders the app and opens harbor (Development is selected first). */
+async function openHarbor(api: Api) {
   const r = renderApp(api)
-  await r.user.click(await screen.findByRole('button', { name: 'hotenb' }))
+  await r.user.click(await screen.findByRole('button', { name: 'harbor' }))
   await table('Development')
   return r
 }
@@ -46,9 +46,9 @@ afterEach(() => {
 
 describe('Project: layout', () => {
   test('breadcrumb, one h1, the env sidebar with counts, the table and the detail hint', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('hotenb')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('harbor')
     const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' })
     expect(within(crumbs).getByRole('button', { name: 'Projects' })).toBeInTheDocument()
     expect(envButton('Development')).toHaveAccessibleName('Development, 8 secrets')
@@ -72,7 +72,7 @@ describe('Project: layout', () => {
   })
 
   test('a row: name, fixed dots + "Hidden", a type badge with text, a short date with the full time as title', async () => {
-    await openHotenb(await seeded())
+    await openHarbor(await seeded())
     const cells = within(row('JWT_SECRET')).getAllByRole('cell')
     expect(cells[1]).toHaveTextContent(/^••••••••••Hidden$/)
     expect(cells[1].querySelector('[aria-hidden="true"]')).toHaveTextContent(/^••••••••••$/)
@@ -90,7 +90,7 @@ describe('Project: layout', () => {
   })
 
   test('the table has headers with scope and a name; all buttons are named', async () => {
-    await openHotenb(await seeded())
+    await openHarbor(await seeded())
     const headers = within(screen.getByRole('table')).getAllByRole('columnheader')
     expect(headers.map((h) => h.textContent)).toEqual(['Name', 'Value', 'Type', 'Updated', 'Actions'])
     for (const h of headers) expect(h).toHaveAttribute('scope', 'col')
@@ -107,7 +107,7 @@ describe('Project: no value in the page', () => {
       ...m,
       revealSecret: (e, n) => (failReveal ? Promise.reject(new ApiError('internal', `boom ${VALUE}`)) : m.revealSecret(e, n)),
     }
-    const { user } = await openHotenb(api)
+    const { user } = await openHarbor(api)
     noValueInPage()
     await user.click(row('SEEDED'))
     expect(row('SEEDED')).toHaveAttribute('aria-current', 'true')
@@ -132,7 +132,7 @@ describe('Project: no value in the page', () => {
 
 describe('Project: reveal', () => {
   async function revealSeeded(m?: Api) {
-    const r = await openHotenb(m ?? (await seeded()))
+    const r = await openHarbor(m ?? (await seeded()))
     await r.user.click(row('SEEDED'))
     await r.user.click(within(detail()).getByRole('button', { name: 'Reveal' }))
     await waitFor(() => expect(revealed()).toHaveTextContent(VALUE))
@@ -140,7 +140,7 @@ describe('Project: reveal', () => {
   }
 
   test(`hides after ${REVEAL_MS / 1000} s`, async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(row('SEEDED'))
     // only timeouts: the kit's popups also use animation frames
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
@@ -158,14 +158,14 @@ describe('Project: reveal', () => {
   })
 
   test('the row Reveal button selects and reveals', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Reveal SEEDED' }))
     await waitFor(() => expect(revealed()).toHaveTextContent(VALUE))
     expect(row('SEEDED')).toHaveAttribute('aria-current', 'true')
   })
 
   test('the row Reveal button toggles: Hide NAME while revealed', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Reveal SEEDED' }))
     await waitFor(() => expect(revealed()).toHaveTextContent(VALUE))
     const hide = within(row('SEEDED')).getByRole('button', { name: 'Hide SEEDED' })
@@ -176,7 +176,7 @@ describe('Project: reveal', () => {
   })
 
   test('row action buttons carry no native title tooltip', async () => {
-    await openHotenb(await seeded())
+    await openHarbor(await seeded())
     for (const b of within(row('SEEDED')).getAllByRole('button')) expect(b).not.toHaveAttribute('title')
   })
 
@@ -199,7 +199,7 @@ describe('Project: reveal', () => {
     await table('Staging')
     noValueInPage()
     expect(within(detail()).getByText('Select a secret to see its details.')).toBeInTheDocument()
-    expect(app.screen).toEqual({ kind: 'project', projectId: 'p-hotenb', envId: STAGING })
+    expect(app.screen).toEqual({ kind: 'project', projectId: 'p-harbor', envId: STAGING })
   })
 
   test('hides on window blur', async () => {
@@ -234,7 +234,7 @@ describe('Project: reveal', () => {
 
   test('a reveal of a secret deleted elsewhere refreshes the list', async () => {
     const m = await seeded()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(row('SEEDED'))
     await m.deleteSecret(DEV, 'SEEDED')
     await user.click(within(detail()).getByRole('button', { name: 'Reveal' }))
@@ -247,7 +247,7 @@ describe('Project: copy', () => {
     const clip = { writeText: vi.fn(), readText: vi.fn() }
     Object.defineProperty(navigator, 'clipboard', { value: clip, configurable: true })
     const m = await seeded()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Copy SEEDED' }))
     const t = await screen.findByText('Copied. Clears in 30 s.')
     expect(t.closest('[aria-live="polite"]')).not.toBeNull()
@@ -258,7 +258,7 @@ describe('Project: copy', () => {
   })
 
   test('no auto-clear on this system', async () => {
-    const { user } = await openHotenb(await seeded({ clipboardReadable: false }))
+    const { user } = await openHarbor(await seeded({ clipboardReadable: false }))
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Copy SEEDED' }))
     expect(await screen.findByText("Copied. This system can't auto-clear the clipboard.")).toBeInTheDocument()
   })
@@ -266,7 +266,7 @@ describe('Project: copy', () => {
   test('a failure says so without the server text', async () => {
     const m = await seeded()
     const api: Api = { ...m, copySecret: () => Promise.reject(new ApiError('internal', 'server detail')) }
-    const { user } = await openHotenb(api)
+    const { user } = await openHarbor(api)
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Copy SEEDED' }))
     expect(await screen.findByText("Couldn't copy the value. Try again.")).toBeInTheDocument()
     expect(document.body.innerHTML).not.toContain('server detail')
@@ -275,7 +275,7 @@ describe('Project: copy', () => {
 
 describe('Project: create and edit', () => {
   test('create: the row appears, is selected, a toast says Saved, focus returns, counts update', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     const newButton = screen.getByRole('button', { name: 'New secret' })
     await user.click(newButton)
     await screen.findByRole('dialog', { name: 'New secret' })
@@ -298,7 +298,7 @@ describe('Project: create and edit', () => {
   test('create refuses a name already in the env (the screen passes its names)', async () => {
     const m = await seeded()
     const spy = vi.spyOn(m, 'saveSecret')
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(screen.getByRole('button', { name: 'New secret' }))
     await screen.findByRole('dialog', { name: 'New secret' })
     await user.type(screen.getByLabelText('Name'), 'SEEDED')
@@ -315,8 +315,8 @@ describe('Project: create and edit', () => {
 
   test('create from the empty state: focus lands on the toolbar New secret', async () => {
     const m = createMockApi()
-    await m.createEnvironment('p-hotenb', 'QA')
-    const { user } = await openHotenb(m)
+    await m.createEnvironment('p-harbor', 'QA')
+    const { user } = await openHarbor(m)
     await user.click(envButton('QA'))
     await screen.findByText('No secrets in QA yet')
     await user.click(screen.getByRole('button', { name: 'New secret' }))
@@ -331,7 +331,7 @@ describe('Project: create and edit', () => {
   test('edit: the current value is loaded masked, the name is fixed, the type change is saved', async () => {
     const m = await seeded()
     const spy = vi.spyOn(m, 'saveSecret')
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(within(row('SEEDED')).getByRole('button', { name: 'Edit SEEDED' }))
     await screen.findByRole('dialog', { name: 'Edit secret' })
     expect(screen.getByLabelText('Name')).toBeDisabled()
@@ -347,7 +347,7 @@ describe('Project: create and edit', () => {
 
   test('locked mid-save: unlock with the notice; after unlocking the typed input is not restored', async () => {
     const m = await seeded()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(screen.getByRole('button', { name: 'New secret' }))
     await screen.findByRole('dialog', { name: 'New secret' })
     await user.type(screen.getByLabelText('Name'), 'LOST_ONE')
@@ -372,7 +372,7 @@ describe('Project: create and edit', () => {
 
 describe('Project: delete', () => {
   test('secret: Cancel has focus; confirm removes the row, clears the selection, focus to the table', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(row('JWT_SECRET'))
     await user.click(within(detail()).getByRole('button', { name: 'Delete' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this secret?' })
@@ -390,7 +390,7 @@ describe('Project: delete', () => {
   test('deleting the last secret: empty state, focus on its New secret button', async () => {
     const m = createMockApi()
     const { user } = renderApp(m)
-    await user.click(await screen.findByRole('button', { name: 'hotenb' }))
+    await user.click(await screen.findByRole('button', { name: 'harbor' }))
     await user.click(await within(await screen.findByRole('navigation', { name: 'Environments' })).findByRole('button', { name: /^Staging/ }))
     await table('Staging')
     await m.deleteSecret(STAGING, 'LOG_LEVEL') // gone behind the screen's back
@@ -402,7 +402,7 @@ describe('Project: delete', () => {
   })
 
   test('env with secrets: type its name to confirm; then the first remaining env is selected', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(within(nav()).getByRole('button', { name: 'Environment actions for Development' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete environment' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this environment?' })
@@ -417,8 +417,8 @@ describe('Project: delete', () => {
 
   test('env delete reads a fresh secret count (secrets added elsewhere require typing the name)', async () => {
     const m = createMockApi()
-    const qa = await m.createEnvironment('p-hotenb', 'QA')
-    const { user } = await openHotenb(m)
+    const qa = await m.createEnvironment('p-harbor', 'QA')
+    const { user } = await openHarbor(m)
     await m.saveSecret(qa.id, 'ADDED_BY_CLI', 'x', 'text') // behind the screen's back
     await user.click(within(nav()).getByRole('button', { name: 'Environment actions for QA' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete environment' }))
@@ -430,8 +430,8 @@ describe('Project: delete', () => {
 
   test('empty env: a plain confirm with Cancel focused', async () => {
     const m = createMockApi()
-    await m.createEnvironment('p-hotenb', 'QA')
-    const { user } = await openHotenb(m)
+    await m.createEnvironment('p-harbor', 'QA')
+    const { user } = await openHarbor(m)
     await user.click(within(nav()).getByRole('button', { name: 'Environment actions for QA' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete environment' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete this environment?' })
@@ -464,7 +464,7 @@ describe('Project: environments', () => {
   test('switching env reloads the table', async () => {
     const m = await seeded()
     const spy = vi.spyOn(m, 'listSecrets')
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(envButton('Staging'))
     await table('Staging')
     expect(rowNames()).toEqual(['LOG_LEVEL', 'SENTRY_DSN'])
@@ -473,7 +473,7 @@ describe('Project: environments', () => {
   })
 
   test('+ env: creates, selects it; a duplicate is shown inline', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     await user.click(within(nav()).getByRole('button', { name: 'New environment' }))
     await screen.findByRole('dialog', { name: 'New environment' })
     await waitFor(() => expect(screen.getByLabelText('Name')).toHaveFocus())
@@ -502,7 +502,7 @@ describe('Project: environments', () => {
       },
     }
     const { user } = renderApp(api)
-    await user.click(await screen.findByRole('button', { name: 'hotenb' }))
+    await user.click(await screen.findByRole('button', { name: 'harbor' }))
     await user.click(await within(await screen.findByRole('navigation', { name: 'Environments' })).findByRole('button', { name: /^Staging/ }))
     await table('Staging')
     await act(async () => {
@@ -529,7 +529,7 @@ describe('Project: environments', () => {
       listSecrets: (e) => (fail ? Promise.reject(new ApiError('internal', 'x')) : m.listSecrets(e)),
     }
     const { user } = renderApp(api)
-    await user.click(await screen.findByRole('button', { name: 'hotenb' }))
+    await user.click(await screen.findByRole('button', { name: 'harbor' }))
     expect(await screen.findByText("Couldn't load secrets.")).toBeInTheDocument()
     noValueInPage()
     fail = false
@@ -545,7 +545,7 @@ describe('Project: environments', () => {
       listSecrets: (e) => new Promise<SecretDTO[]>((r) => (release = () => void m.listSecrets(e).then(r))),
     }
     const { user } = renderApp(api)
-    await user.click(await screen.findByRole('button', { name: 'hotenb' }))
+    await user.click(await screen.findByRole('button', { name: 'harbor' }))
     expect(await screen.findByText('Loading secrets')).toBeInTheDocument()
     await act(async () => release())
     await table('Development')
@@ -555,7 +555,7 @@ describe('Project: environments', () => {
 
 describe('Project: search and keyboard', () => {
   test('filters by name case-insensitively, Escape clears, no-match has a clear action', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     const search = screen.getByRole('searchbox', { name: 'Search secrets' })
     await user.type(search, 'url')
     expect(rowNames()).toEqual(['DATABASE_URL', 'REDIS_URL'])
@@ -570,7 +570,7 @@ describe('Project: search and keyboard', () => {
   })
 
   test('Tab reaches one row; Enter and Space select; arrows move the selection', async () => {
-    const { user } = await openHotenb(await seeded())
+    const { user } = await openHarbor(await seeded())
     const search = screen.getByRole('searchbox', { name: 'Search secrets' })
     search.focus()
     await user.tab() // Import .env
@@ -629,7 +629,7 @@ describe('Project: import .env', () => {
 
   test('skip from the toolbar: new rows, counts, one toast, selection and reveal cleared, focus back', async () => {
     const m = await withFile()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(row('SEEDED'))
     await user.click(within(detail()).getByRole('button', { name: 'Reveal' }))
     await waitFor(() => expect(revealed()).toHaveTextContent(VALUE))
@@ -650,7 +650,7 @@ describe('Project: import .env', () => {
 
   test('replace: the toast says replaced, the existing value changed in the vault only', async () => {
     const m = await withFile()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     const dialog = await previewFrom(user, screen.getByRole('button', { name: 'Import .env' }))
     await user.click(within(dialog).getByRole('radio', { name: 'Replace' }))
     await user.click(within(dialog).getByRole('button', { name: 'Import 3 secrets' }))
@@ -662,7 +662,7 @@ describe('Project: import .env', () => {
   test('replace with nothing new: the toast says only what changed', async () => {
     const m = await seeded()
     m.__test.setFileContent(MOCK_IMPORT_PATH, { JWT_SECRET: VALUE })
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     await user.click(screen.getByRole('button', { name: 'Import .env' }))
     const dialog = await screen.findByRole('dialog', { name: 'Import .env file' })
     await user.click(within(dialog).getByRole('button', { name: 'Choose file' }))
@@ -674,8 +674,8 @@ describe('Project: import .env', () => {
 
   test('from an empty env: the empty state offers Import .env, then the table replaces it', async () => {
     const m = await withFile()
-    await m.createEnvironment('p-hotenb', 'QA')
-    const { user } = await openHotenb(m)
+    await m.createEnvironment('p-harbor', 'QA')
+    const { user } = await openHarbor(m)
     await user.click(envButton('QA'))
     expect(await screen.findByText('No secrets in QA yet')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Import .env' }))
@@ -694,7 +694,7 @@ describe('Project: import .env', () => {
 
   test('Cancel returns focus to the trigger and imports nothing', async () => {
     const m = await withFile()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     const trigger = screen.getByRole('button', { name: 'Import .env' })
     const dialog = await previewFrom(user, trigger)
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
@@ -705,7 +705,7 @@ describe('Project: import .env', () => {
 
   test('locked mid-import: the unlock screen with the notice', async () => {
     const m = await withFile()
-    const { user } = await openHotenb(m)
+    const { user } = await openHarbor(m)
     const dialog = await previewFrom(user, screen.getByRole('button', { name: 'Import .env' }))
     m.__test.lockedByCli()
     await user.click(within(dialog).getByRole('button', { name: 'Import 2 secrets' }))

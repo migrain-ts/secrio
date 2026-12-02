@@ -41,13 +41,13 @@ Third-party notices for the shipped frontend (Inter font, UI kit, libraries): [d
 ```sh
 secrio vault create work                 # asks for a password (twice), then prints "next: secrio unlock work"
 secrio unlock work                       # session: 12h max, 1h idle (--ttl, --idle); creating a vault opens no session
-secrio project create hotenb --vault work
-secrio env create production --vault work --project hotenb
+secrio project create harbor --vault work
+secrio env create production --vault work --project harbor
 
-secrio set DATABASE_URL --vault work --project hotenb --env production   # masked prompt
-secrio list --vault work --project hotenb --env production               # names only
-secrio get DATABASE_URL --vault work --project hotenb --env production
-secrio run --vault work --project hotenb --env production -- ./deploy.sh
+secrio set DATABASE_URL --vault work --project harbor --env production   # masked prompt
+secrio list --vault work --project harbor --env production               # names only
+secrio get DATABASE_URL --vault work --project harbor --env production
+secrio run --vault work --project harbor --env production -- ./deploy.sh
 secrio lock work
 ```
 
@@ -81,7 +81,7 @@ Instead of repeating the flags, put a `.secrio.toml` in your project directory:
 
 ```toml
 vault = "work"
-project = "hotenb"
+project = "harbor"
 env = "production"
 ```
 

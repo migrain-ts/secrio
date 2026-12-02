@@ -27,12 +27,12 @@ describe('seed data', () => {
   test('projects, envs and counts, sorted by name', async () => {
     const m = createMockApi()
     const ps = await m.listProjects()
-    expect(ps.map((p) => p.name)).toEqual(['hotenb', 'infra', 'portfolio'])
-    const hotenb = ps[0]
-    expect(hotenb.envCount).toBe(3)
-    const envs = await m.listEnvironments(hotenb.id)
+    expect(ps.map((p) => p.name)).toEqual(['harbor', 'infra', 'portfolio'])
+    const harbor = ps[0]
+    expect(harbor.envCount).toBe(3)
+    const envs = await m.listEnvironments(harbor.id)
     expect(envs.map((e) => e.name)).toEqual(['Development', 'Production', 'Staging'])
-    expect(hotenb.secretCount).toBe(envs.reduce((n, e) => n + e.secretCount, 0))
+    expect(harbor.secretCount).toBe(envs.reduce((n, e) => n + e.secretCount, 0))
     const portfolio = ps.find((p) => p.name === 'portfolio')!
     expect((await m.listEnvironments(portfolio.id)).map((e) => e.name)).toEqual(['Development', 'Production'])
     const infra = ps.find((p) => p.name === 'infra')!
@@ -41,8 +41,8 @@ describe('seed data', () => {
 
   test('staging misses the five core secrets that development has', async () => {
     const m = createMockApi()
-    const dev = (await m.listSecrets(await envId(m, 'hotenb', 'Development'))).map((s) => s.name)
-    const stg = (await m.listSecrets(await envId(m, 'hotenb', 'Staging'))).map((s) => s.name)
+    const dev = (await m.listSecrets(await envId(m, 'harbor', 'Development'))).map((s) => s.name)
+    const stg = (await m.listSecrets(await envId(m, 'harbor', 'Staging'))).map((s) => s.name)
     for (const n of ['DATABASE_URL', 'JWT_SECRET', 'API_KEY', 'STRIPE_KEY', 'REDIS_URL']) {
       expect(dev).toContain(n)
       expect(stg).not.toContain(n)
@@ -51,7 +51,7 @@ describe('seed data', () => {
 
   test('secrets are sorted by name, case-sensitively', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     await m.saveSecret(e, 'a_lower', 'v', 'text')
     const names = (await m.listSecrets(e)).map((s) => s.name)
     expect(names).toEqual([...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)))
@@ -62,7 +62,7 @@ describe('seed data', () => {
     const m = createMockApi()
     await m.createProject('Alpha')
     await m.createProject('zeta')
-    expect((await m.listProjects()).map((p) => p.name)).toEqual(['Alpha', 'hotenb', 'infra', 'portfolio', 'zeta'])
+    expect((await m.listProjects()).map((p) => p.name)).toEqual(['Alpha', 'harbor', 'infra', 'portfolio', 'zeta'])
   })
 })
 
@@ -85,7 +85,7 @@ describe('values never leak into lists', () => {
 
   test('reveal is the only way to the value and round-trips a save', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     await m.saveSecret(e, 'NEW_ONE', 'hello world', 'token')
     expect(await m.revealSecret(e, 'NEW_ONE')).toBe('hello world')
     const s = (await m.listSecrets(e)).find((x) => x.name === 'NEW_ONE')!
@@ -96,7 +96,7 @@ describe('values never leak into lists', () => {
 
   test('the seeded value is reachable through revealSecret', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     expect(await m.revealSecret(e, 'DATABASE_URL')).toMatch(/^postgres:\/\//)
   })
 })
@@ -104,7 +104,7 @@ describe('values never leak into lists', () => {
 describe('saveSecret', () => {
   test('update keeps description and createdAt; empty type keeps the type', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     const before = (await m.listSecrets(e)).find((s) => s.name === 'DATABASE_URL')!
     expect(before.description).not.toBe('')
     await m.saveSecret(e, 'DATABASE_URL', 'postgres://new', '')
@@ -126,7 +126,7 @@ describe('saveSecret', () => {
 
   test('name, value and type validation', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     for (const bad of ['', '1ABC', 'A-B', 'A B', 'é', 'A.B']) {
       expect(await code(m.saveSecret(e, bad, 'v', 'text'))).toBe('invalid_name')
     }
@@ -139,7 +139,7 @@ describe('saveSecret', () => {
 
   test('1 MiB boundary counts UTF-8 bytes', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     const mib = 1 << 20
     expect(await code(m.saveSecret(e, 'BIG', 'x'.repeat(mib), 'text'))).toBe('resolved')
     expect(await code(m.saveSecret(e, 'BIG', 'x'.repeat(mib + 1), 'text'))).toBe('invalid_value')
@@ -158,22 +158,22 @@ describe('saveSecret', () => {
 describe('structure errors', () => {
   test('duplicate and invalid names', async () => {
     const m = createMockApi()
-    expect(await code(m.createProject('hotenb'))).toBe('duplicate')
-    expect(await code(m.createProject('Hotenb'))).toBe('resolved') // exact match only, like the Core
+    expect(await code(m.createProject('harbor'))).toBe('duplicate')
+    expect(await code(m.createProject('Harbor'))).toBe('resolved') // exact match only, like the Core
     expect(await code(m.createProject('   '))).toBe('invalid_name')
     expect(await code(m.createProject('a\nb'))).toBe('invalid_name')
     expect(await code(m.createProject('a\u001bb'))).toBe('invalid_name')
-    const hotenb = (await m.listProjects()).find((p) => p.name === 'hotenb')!
-    expect(await code(m.createEnvironment(hotenb.id, 'Staging'))).toBe('duplicate')
-    expect(await code(m.createEnvironment(hotenb.id, ''))).toBe('invalid_name')
+    const harbor = (await m.listProjects()).find((p) => p.name === 'harbor')!
+    expect(await code(m.createEnvironment(harbor.id, 'Staging'))).toBe('duplicate')
+    expect(await code(m.createEnvironment(harbor.id, ''))).toBe('invalid_name')
     expect(await code(m.createEnvironment('p-nope', 'QA'))).toBe('not_found')
-    const qa = await m.createEnvironment(hotenb.id, 'QA')
+    const qa = await m.createEnvironment(harbor.id, 'QA')
     expect(qa).toMatchObject({ name: 'QA', secretCount: 0 })
   })
 
   test('not_found for unknown ids and names', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     expect(await code(m.deleteProject('p-nope'))).toBe('not_found')
     expect(await code(m.deleteEnvironment('e-nope'))).toBe('not_found')
     expect(await code(m.listEnvironments('p-nope'))).toBe('not_found') // like envDTOs in Go
@@ -187,18 +187,18 @@ describe('structure errors', () => {
 
   test('deletes cascade', async () => {
     const m = createMockApi()
-    const hotenb = (await m.listProjects()).find((p) => p.name === 'hotenb')!
-    const stg = await envId(m, 'hotenb', 'Staging')
+    const harbor = (await m.listProjects()).find((p) => p.name === 'harbor')!
+    const stg = await envId(m, 'harbor', 'Staging')
     await m.deleteEnvironment(stg)
-    expect((await m.listProjects()).find((p) => p.name === 'hotenb')!.envCount).toBe(2)
+    expect((await m.listProjects()).find((p) => p.name === 'harbor')!.envCount).toBe(2)
     expect(await code(m.listSecrets(stg))).toBe('not_found')
-    await m.deleteProject(hotenb.id)
+    await m.deleteProject(harbor.id)
     expect((await m.listProjects()).map((p) => p.name)).toEqual(['infra', 'portfolio'])
   })
 
   test('deleteSecret removes it', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     await m.deleteSecret(e, 'API_KEY')
     expect((await m.listSecrets(e)).map((s) => s.name)).not.toContain('API_KEY')
     expect(await code(m.deleteSecret(e, 'bad name'))).toBe('invalid_name')
@@ -208,15 +208,15 @@ describe('structure errors', () => {
 describe('session', () => {
   test('lock makes every data call fail with locked; unlock restores', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     await m.lock()
     expect(await m.currentVault()).toEqual({ vault: { id: 'v-work', name: 'work' }, unlocked: false })
     const calls: (() => Promise<unknown>)[] = [
       () => m.listProjects(),
       () => m.createProject('x'),
-      () => m.deleteProject('p-hotenb'),
-      () => m.listEnvironments('p-hotenb'),
-      () => m.createEnvironment('p-hotenb', 'x'),
+      () => m.deleteProject('p-harbor'),
+      () => m.listEnvironments('p-harbor'),
+      () => m.createEnvironment('p-harbor', 'x'),
       () => m.deleteEnvironment(e),
       () => m.listSecrets(e),
       () => m.saveSecret(e, 'A', 'v', 'text'),
@@ -286,7 +286,7 @@ describe('session', () => {
 describe('clipboard', () => {
   test('readable clipboard: cleared in 30 s, value lands in the mock clipboard', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     expect(await m.copySecret(e, 'JWT_SECRET')).toEqual({ clearInSeconds: 30 })
     expect(m.__test.clipboardText()).toBe(await m.revealSecret(e, 'JWT_SECRET'))
     await m.lock()
@@ -295,7 +295,7 @@ describe('clipboard', () => {
 
   test('unreadable clipboard: no auto clear', async () => {
     const m = createMockApi({ clipboardReadable: false })
-    const e = await envId(m, 'hotenb', 'Development')
+    const e = await envId(m, 'harbor', 'Development')
     expect(await m.copySecret(e, 'JWT_SECRET')).toEqual({ clearInSeconds: 0 })
   })
 })
@@ -303,7 +303,7 @@ describe('clipboard', () => {
 describe('import', () => {
   test('pick, preview, apply with skip', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     const path = await m.pickEnvFile()
     expect(path).toBe(MOCK_IMPORT_PATH)
     const before = await m.revealSecret(e, 'SENTRY_DSN')
@@ -323,7 +323,7 @@ describe('import', () => {
 
   test('overwrite changes the value only', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     m.__test.setFileContent(MOCK_IMPORT_PATH, { SENTRY_DSN: 'https://new@sentry.example/1' })
     const path = await m.pickEnvFile()
     const old = (await m.listSecrets(e)).find((s) => s.name === 'SENTRY_DSN')!
@@ -337,7 +337,7 @@ describe('import', () => {
 
   test('conflict when the file changed between preview and apply', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     const path = await m.pickEnvFile()
     await m.previewImport(e, path)
     m.__test.setFileContent(path, { ONLY_THIS: 'x' })
@@ -351,7 +351,7 @@ describe('import', () => {
 
   test('conflict when the vault changed between preview and apply', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     const path = await m.pickEnvFile()
     const pv = await m.previewImport(e, path)
     await m.saveSecret(e, pv.new[0], 'v', 'text') // a new name became a duplicate
@@ -360,7 +360,7 @@ describe('import', () => {
 
   test('import errors', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     expect(await code(m.previewImport(e, '/not/picked.env'))).toBe('invalid_value')
     const path = await m.pickEnvFile()
     expect(await code(m.applyImport(e, path, 'skip'))).toBe('conflict') // no preview yet
@@ -378,7 +378,7 @@ describe('import', () => {
 
   test('setPickResult: the next picks return another path, which becomes allowed', async () => {
     const m = createMockApi()
-    const e = await envId(m, 'hotenb', 'Staging')
+    const e = await envId(m, 'harbor', 'Staging')
     m.__test.setFileContent('/other/.env', { OTHER_NAME: 'x' })
     expect(await code(m.previewImport(e, '/other/.env'))).toBe('invalid_value') // not picked yet
     m.__test.setPickResult('/other/.env')
@@ -410,6 +410,6 @@ describe('latency', () => {
     const m = createMockApi()
     const ps = await m.listProjects()
     ps[0].name = 'mutated'
-    expect((await m.listProjects())[0].name).toBe('hotenb')
+    expect((await m.listProjects())[0].name).toBe('harbor')
   })
 })

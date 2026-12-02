@@ -65,7 +65,7 @@ describe.runIf(enabled)('dist', () => {
       .map(text)
       .join('\n')
     // MOCK_MARKER in src/api/mock.ts, and distinctive seed data/password
-    for (const s of ['__SECRIO_MOCK_BUNDLE__', 'fake-jwt-signing-secret-0000', 'hotenb', 'correct horse']) {
+    for (const s of ['__SECRIO_MOCK_BUNDLE__', 'fake-jwt-signing-secret-0000', 'harbor', 'correct horse']) {
       expect([s, js.includes(s)]).toEqual([s, false])
     }
   })

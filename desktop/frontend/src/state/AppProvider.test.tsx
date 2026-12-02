@@ -109,7 +109,7 @@ describe('guarded api', () => {
     mount(createMockApi())
     await waitFor(() => expect(shown()).toEqual({ kind: 'projects' }))
     const ps = await ctx.api.listProjects()
-    expect(ps.map((p) => p.name)).toEqual(['hotenb', 'infra', 'portfolio'])
+    expect(ps.map((p) => p.name)).toEqual(['harbor', 'infra', 'portfolio'])
   })
 
   test('no_vault goes to unlock when vaults exist, else to create-vault', async () => {

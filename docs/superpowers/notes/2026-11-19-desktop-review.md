@@ -194,7 +194,7 @@ Shipped binary checks (after the clean rebuild):
 - CSP meta present in `dist/index.html` (policy in architecture section 14).
 - Source maps: none (no `.map` file, no `sourceMappingURL` in dist or binary).
 - Mock: `__SECRIO_MOCK_BUNDLE__` (`MOCK_MARKER`), `createMockApi` and the seed
-  strings (`hotenb`, `correct horse`, `fake-jwt-signing-secret-0000`) are absent
+  strings (`harbor`, `correct horse`, `fake-jwt-signing-secret-0000`) are absent
   from the JS and from the binary; `build:release` ran its 7 dist checks during
   the build. The binary embeds this exact dist (`index-7aBUv6h5.js` found in it).
 - Signature: ad-hoc (`Signature=adhoc`), identifier `app.secrio.desktop`.

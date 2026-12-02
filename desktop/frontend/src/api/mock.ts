@@ -52,7 +52,7 @@ export type MockApi = Api & { readonly __test: MockTestHooks }
  *  tree-shaken out of a bundle that does contain the mock. */
 export const MOCK_MARKER = '__SECRIO_MOCK_BUNDLE__'
 export const MOCK_PASSWORD = 'correct horse'
-export const MOCK_IMPORT_PATH = '/Users/dev/hotenb/.env'
+export const MOCK_IMPORT_PATH = '/Users/dev/harbor/.env'
 
 const MAX_VALUE_BYTES = 1 << 20
 const SECRET_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -122,19 +122,19 @@ const CORE: SeedSecret[] = [
 ]
 const SEED: [project: string, env: string, secrets: SeedSecret[]][] = [
   [
-    'hotenb',
+    'harbor',
     'Development',
     [...CORE, ['SENTRY_DSN', 'url', 'https://fake@sentry.example/1'], ['GITHUB_TOKEN', 'token', 'fake-gh-token-4444']],
   ],
   [
-    'hotenb',
+    'harbor',
     'Staging',
     [
       ['SENTRY_DSN', 'url', 'https://fake@sentry.example/2', 'Error tracking'],
       ['LOG_LEVEL', 'text', 'debug'],
     ],
   ],
-  ['hotenb', 'Production', [...CORE, ['SENTRY_DSN', 'url', 'https://fake@sentry.example/3']]],
+  ['harbor', 'Production', [...CORE, ['SENTRY_DSN', 'url', 'https://fake@sentry.example/3']]],
   [
     'portfolio',
     'Development',

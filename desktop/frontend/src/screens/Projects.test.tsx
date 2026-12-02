@@ -58,7 +58,7 @@ describe('Projects: list', () => {
   test('the seeded vault lists its projects', async () => {
     renderApp(createMockApi())
     await list()
-    expect(cardNames()).toEqual(['hotenb', 'infra', 'portfolio'])
+    expect(cardNames()).toEqual(['harbor', 'infra', 'portfolio'])
     expect(card('infra')).toHaveTextContent('1 environment')
   })
 
@@ -250,9 +250,9 @@ describe('Projects: create', () => {
     await screen.findByRole('dialog', { name: 'New project' })
     const input = screen.getByLabelText('Name')
     await waitFor(() => expect(input).toHaveFocus())
-    await user.keyboard('hotenb{Enter}')
+    await user.keyboard('harbor{Enter}')
     await waitFor(() => expect(input).toHaveAccessibleDescription('A project with this name already exists'))
-    expect(input).toHaveValue('hotenb')
+    expect(input).toHaveValue('harbor')
   })
 })
 
@@ -276,7 +276,7 @@ describe('Projects: delete', () => {
     await user.click(confirm)
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(del).toHaveBeenCalledWith('p-portfolio')
-    await waitFor(() => expect(cardNames()).toEqual(['hotenb', 'infra']))
+    await waitFor(() => expect(cardNames()).toEqual(['harbor', 'infra']))
     expect(newButton()).toHaveFocus()
   })
 
